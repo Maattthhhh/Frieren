@@ -1,0 +1,401 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .dashboard-tabs {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 0 0 25px;
+    }
+
+    .dashboard-tabs a {
+        text-decoration: none;
+        color: #a8b8cc;
+        background: #111c30;
+        border: 1px solid #263650;
+        border-radius: 6px;
+        padding: 12px 20px;
+        font-size: 14px;
+        transition: 0.2s;
+    }
+
+    .dashboard-tabs a:hover {
+        color: #67e8f9;
+        border-color: #67e8f9;
+    }
+
+    .dashboard-tabs a.active {
+        color: #67e8f9;
+        border-color: #256477;
+        background: #172b40;
+    }
+    .investigation-header {
+        margin-bottom: 25px;
+    }
+
+    .investigation-header p {
+        color: #94a3b8;
+    }
+
+    .record-count {
+        color: #22d3ee;
+        font-weight: bold;
+    }
+
+    .observation-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .observation-card {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .observation-toggle {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 18px;
+        background: transparent;
+        border: none;
+        color: #e2e8f0;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .observation-toggle:hover {
+        background: #293548;
+    }
+
+    .triangle {
+        color: #22d3ee;
+        font-size: 16px;
+        transition: transform 0.2s ease;
+    }
+
+    .observation-card.open .triangle {
+        transform: rotate(90deg);
+    }
+
+    .observation-summary {
+        flex: 1;
+    }
+
+    .observation-location {
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    .observation-meta {
+        color: #94a3b8;
+        font-size: 13px;
+    }
+
+    .observation-details {
+        display: none;
+        padding: 20px;
+        border-top: 1px solid #334155;
+    }
+
+    .observation-card.open .observation-details {
+        display: block;
+    }
+
+    .pokemon-card {
+        background: #0f172a;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 15px;
+        margin-top: 12px;
+    }
+
+    .pokemon-card h4 {
+        color: #22d3ee;
+        margin: 0 0 10px;
+        text-transform: capitalize;
+    }
+
+    .pokemon-card p {
+        color: #cbd5e1;
+        margin: 6px 0;
+        font-size: 14px;
+    }
+
+    .match-heading {
+        color: #fbbf24;
+        margin-top: 15px;
+    }
+
+    .no-match {
+        color: #94a3b8;
+        font-style: italic;
+    }
+
+    .match-item {
+        color: #cbd5e1;
+        margin: 8px 0;
+        font-size: 14px;
+    }
+
+    .investigation-note {
+        color: #94a3b8;
+        font-size: 13px;
+        margin-top: 20px;
+    }
+    .pokemon-artwork {
+        width: 130px;
+        height: 130px;
+        object-fit: contain;
+        display: block;
+        margin: 10px 0;
+    }
+
+    .weather-influence-candidate {
+        display: none;
+        color: #cbd5e1;
+        margin: 8px 0;
+        font-size: 14px;
+    }
+</style>
+<div class="dashboard-tabs">
+
+    <a href="/">
+        Overview
+    </a>
+
+    <a href="/environmental-investigation/" class="active">
+        Environmental Investigation
+    </a>
+
+    <a href="/geographic-intelligence/">
+        Geographic Intelligence
+    </a>
+
+</div>
+<div class="investigation-header">
+    <h2>Environmental Investigation</h2>
+
+    <p>
+        Investigative associations between recorded ISS weather
+        conditions and observed Pokémon in each location.
+    </p>
+
+    <p>
+        Observation records:
+        <span class="record-count">{{ iss_records|length }}</span>
+    </p>
+
+    <p>
+        Conclusion: No Pokémon ability found to have influenced the weather on the logged days per coordinates.
+    </p>
+</div>
+
+<div class="observation-list">
+
+    {% for record in iss_records %}
+
+    <div class="observation-card">
+
+        <button
+            class="observation-toggle"
+            type="button"
+            aria-expanded="false"
+        >
+            <span class="triangle">▶</span>
+
+            <div class="observation-summary">
+                <div class="observation-location">
+                    {{ record.location|default:"Unknown location" }}
+                </div>
+
+                <div class="observation-meta">
+                    {{ record.recorded_at|default:"Unknown date" }}
+                    |
+                    {{ record.weather|default:"Unknown weather" }}
+                    |
+                    {{ record.temperature|default:"Unknown" }}°C
+                </div>
+            </div>
+        </button>
+
+        <div class="observation-details">
+
+            <p>
+                <strong>Coordinates:</strong>
+                {{ record.latitude }}, {{ record.longitude }}
+            </p>
+
+            <p>
+                <strong>Weather categories:</strong>
+                {% for category in record.weather_categories %}
+                    {{ category }}{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                    None identified
+                {% endfor %}
+            </p>
+
+            <h3>Associated Pokémon</h3>
+
+            {% for pokemon in record.associated_pokemon %}
+
+            <div class="pokemon-card" data-pokemon="{{ pokemon.name }}">
+
+                <h4>{{ pokemon.name|title }}</h4>
+
+                <p>
+                    <strong>Abilities:</strong>
+                    {% for ability in pokemon.abilities %}
+                        {{ ability }}{% if not forloop.last %}, {% endif %}
+                    {% empty %}
+                        Unknown
+                    {% endfor %}
+                </p>
+
+                <h4 class="match-heading">
+                    Weather Influence Investigation
+                </h4>
+
+                <div class="weather-influence-results">
+
+                    {% for match in pokemon.weather_ability_matches %}
+
+                        <div
+                            class="weather-influence-candidate"
+                            data-relationship="{{ match.relationship }}"
+                            data-observed-match="{{ match.observed_weather_match|yesno:'true,false' }}"
+                        >
+                            <strong>{{ match.ability|title }}:</strong>
+                            {{ match.description }}
+                            <em>(Matches the recorded weather.)</em>
+                        </div>
+
+                    {% endfor %}
+
+                    <p class="no-match weather-influence-none">
+                        No likely weather influencer identified.
+                    </p>
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <p class="no-match">
+                No Pokémon are currently assigned to this ISS observation.
+            </p>
+
+            {% endfor %}
+
+        </div>
+    </div>
+
+    {% empty %}
+
+    <p class="no-match">
+        No ISS observation records are currently available.
+    </p>
+
+    {% endfor %}
+
+</div>
+
+<p class="investigation-note">
+    These are investigative associations based on recorded weather,
+    Pokémon types, and abilities. They do not establish that Pokémon
+    actually caused the observed weather.
+</p>
+
+<script>
+    // Expand and collapse observation cards
+    document.querySelectorAll('.observation-toggle').forEach(button => {
+        button.addEventListener('click', () => {
+            const card = button.closest('.observation-card');
+
+            card.classList.toggle('open');
+
+            button.setAttribute(
+                'aria-expanded',
+                card.classList.contains('open')
+            );
+        });
+    });
+
+    // Identify actual weather-creation matches
+    document.querySelectorAll('.pokemon-card').forEach(card => {
+
+        const candidates = card.querySelectorAll(
+            '.weather-influence-candidate'
+        );
+
+        const validMatches = [];
+
+        candidates.forEach(candidate => {
+
+            if (
+                candidate.dataset.relationship === 'weather_creation' &&
+                candidate.dataset.observedMatch === 'true'
+            ) {
+                candidate.style.display = 'block';
+                validMatches.push(candidate);
+            }
+
+        });
+
+        // No qualifying ability: leave the negative result visible
+        if (validMatches.length === 0) {
+            return;
+        }
+
+        card.querySelector('.weather-influence-none').style.display = 'none';
+
+        // Load official artwork only for qualifying Pokémon
+        const pokemonName = card.dataset.pokemon.toLowerCase();
+
+        fetch(
+            'https://pokeapi.co/api/v2/pokemon/' +
+            encodeURIComponent(pokemonName)
+        )
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Pokémon artwork unavailable');
+            }
+
+            return response.json();
+        })
+        .then(data => {
+
+            const artworkUrl =
+                data.sprites.other['official-artwork'].front_default;
+
+            if (!artworkUrl) {
+                return;
+            }
+
+            const image = document.createElement('img');
+
+            image.src = artworkUrl;
+            image.alt = pokemonName + ' official artwork';
+            image.className = 'pokemon-artwork';
+
+            card.querySelector('h4').after(image);
+
+        })
+        .catch(error => {
+            console.error(
+                'Could not load artwork for ' + pokemonName,
+                error
+            );
+        });
+
+    });
+</script>
+
+{% endblock %}
