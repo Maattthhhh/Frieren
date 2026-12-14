@@ -13,4 +13,9 @@ urlpatterns = [
         views.environmental_investigation,
         name='environmental_investigation'
     ),
+    path(
+        'maritime-intelligence/',
+        views.maritime_intelligence,
+        name='maritime_intelligence'
+    ),
 ]

@@ -7,7 +7,18 @@ admin.site.register(Event)
 admin.site.register(Alert)
 admin.site.register(Organization)
 admin.site.register(Location)
-admin.site.register(Asset)
+@admin.register(Asset)
+class AssetAdmin(admin.ModelAdmin):
+    list_display = (
+        "name",
+        "asset_type",
+        "registry_code",
+        "capacity_tons",
+        "cruising_speed_knots",
+        "status"
+    )
+    list_filter = ("asset_type", "status", "registration_country")
+    search_fields = ("name", "registry_code", "registration_country")
 @admin.register(Pokemon)
 class PokemonAdmin(admin.ModelAdmin):
     list_display = ("name", "pokedex_number", "created_at")

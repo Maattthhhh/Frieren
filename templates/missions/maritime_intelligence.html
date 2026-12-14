@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .maritime-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin: 20px 0 35px;
+        min-width: 1000px;
+    }
+
+    .maritime-table th,
+    .maritime-table td {
+        padding: 14px 18px;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .maritime-table th {
+        font-weight: 600;
+    }
+
+    .table-container {
+        width: 100%;
+        overflow-x: auto;
+    }
+    .maritime-table th:nth-child(2),
+    .maritime-table td:nth-child(2) {
+        padding-right: 2px;
+    }
+
+    .maritime-table th:nth-child(3),
+    .maritime-table td:nth-child(3) {
+        padding-left: 2px;
+    }
+    .observation-table {
+        min-width: 0;
+        width: auto;
+    }
+
+    .observation-table th,
+    .observation-table td {
+        padding: 14px 10px;
+    }
+
+    .observation-table th:nth-child(2),
+    .observation-table td:nth-child(2) {
+        padding-right: 1px;
+    }
+
+    .observation-table th:nth-child(3),
+    .observation-table td:nth-child(3) {
+        padding-left: 1px;
+    }
+    .dashboard-tabs {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 0 0 25px;
+    }
+
+    .dashboard-tabs a {
+        text-decoration: none;
+        color: #a8b8cc;
+        background: #111c30;
+        border: 1px solid #263650;
+        border-radius: 6px;
+        padding: 12px 20px;
+        font-size: 14px;
+        transition: 0.2s;
+    }
+
+    .dashboard-tabs a:hover {
+        color: #67e8f9;
+        border-color: #67e8f9;
+    }
+
+    .dashboard-tabs a.active {
+        color: #67e8f9;
+        border-color: #256477;
+        background: #172b40;
+    }
+</style>
+<div class="dashboard-tabs">
+
+    <a href="/">
+        Overview
+    </a>
+
+    <a href="/environmental-investigation/">
+        Environmental Investigation
+    </a>
+
+    <a href="/geographic-intelligence/">
+        Geographic Intelligence
+    </a>
+
+    <a href="/maritime-intelligence/" class="active">
+        Maritime Intelligence
+    </a>
+
+</div>
+<h1>Maritime Intelligence</h1>
+
+<p>Vessel route feasibility and Pokémon cargo investigation.</p>
+
+<div class="dashboard-card">
+    <h3>Investigation Overview</h3>
+
+    <p>Observations analyzed: {{ observation_count }}</p>
+
+    <p>
+        Combined Pokémon weight:
+        {{ total_weight|floatformat:2 }} kg
+    </p>
+</div>
+
+<h2>Vessel Feasibility</h2>
+<div class="table-container">
+    <table class="maritime-table">
+        <thead>
+            <tr>
+                <th>Vessel</th>
+                <th>Type</th>
+                <th>Speed (knots)</th>
+                <th>Capacity (tons)</th>
+                <th>Minimum Routes</th>
+                <th>Capacity Lower Bound</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for vessel in vessel_results %}
+            <tr>
+                <td>{{ vessel.name }}</td>
+                <td>{{ vessel.asset_type }}</td>
+                <td>{{ vessel.speed }}</td>
+                <td>{{ vessel.capacity_tons|default:"Unknown" }}</td>
+                <td>{{ vessel.minimum_vessels_for_routes }}</td>
+                <td>{{ vessel.capacity_lower_bound|default:"Unknown" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6">No vessel records with known speeds.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<h2>Observation Records</h2>
+<div class="table-container">
+    <table class="maritime-table observation-table">
+        <thead>
+            <tr>
+                <th>Pokémon</th>
+                <th>Location</th>
+                <th>Latitude</th>
+                <th>Longitude</th>
+                <th>Observed At</th>
+                <th>Weight (kg)</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for observation in observations %}
+            <tr>
+                <td>{{ observation.pokemon_name }}</td>
+                <td>{{ observation.location }}</td>
+                <td>{{ observation.latitude }}</td>
+                <td>{{ observation.longitude }}</td>
+                <td>{{ observation.observed_at }}</td>
+                <td>{{ observation.weight_kg }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6">No usable observations found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h2>Pokémon Vessel Assignments</h2>
+
+<div class="dashboard-card">
+    <h3>Assignment Summary</h3>
+    <p>Assigned Pokémon: {{ assigned_count }}</p>
+    <p>Unassigned Pokémon: {{ unassigned_observations|length }}</p>
+    <p>Vessels carrying Pokémon: {{ vessel_assignments|length }}</p>
+</div>
+
+{% for vessel in vessel_assignments %}
+
+<div class="dashboard-card">
+    <h3>{{ vessel.name }}</h3>
+
+    <p>Registry: {{ vessel.registry_code }}</p>
+    <p>Vessel Type: {{ vessel.asset_type }}</p>
+    <p>Cruising Speed: {{ vessel.speed }} knots</p>
+    <p>Assigned Pokémon: {{ vessel.pokemon_count }}</p>
+    <p>Total Cargo Weight: {{ vessel.total_weight|floatformat:2 }} kg</p>
+    <p>Remaining Capacity: {{ vessel.remaining_capacity|floatformat:2 }} kg</p>
+
+    <div class="table-container">
+        <table class="maritime-table observation-table">
+            <thead>
+                <tr>
+                    <th>Pokémon</th>
+                    <th>Weight (kg)</th>
+                    <th>Location</th>
+                    <th>Latitude</th>
+                    <th>Longitude</th>
+                    <th>Observed At</th>
+                    <th>Distance (NM)</th>
+                    <th>Required Speed</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for pokemon in vessel.pokemon %}
+                <tr>
+                    <td>{{ pokemon.name }}</td>
+                    <td>{{ pokemon.weight_kg }}</td>
+                    <td>{{ pokemon.location }}</td>
+                    <td>{{ pokemon.latitude }}</td>
+                    <td>{{ pokemon.longitude }}</td>
+                    <td>{{ pokemon.observed_at }}</td>
+                    <td>{{ pokemon.distance_from_previous_nm }}</td>
+                    <td>{{ pokemon.required_speed_knots }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% empty %}
+<p>No Pokémon could be assigned to the available vessels.</p>
+{% endfor %}
+
+<h3>Unassigned Pokémon</h3>
+
+{% for observation in unassigned_observations %}
+    <p>
+        {{ observation.pokemon_name }} —
+        {{ observation.assignment_status }}
+    </p>
+{% empty %}
+<p>All usable observations were assigned.</p>
+{% endfor %}
+
+{% endblock %}
