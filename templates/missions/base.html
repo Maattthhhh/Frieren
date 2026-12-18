@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Frieren | Mission Control{% endblock %}</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0b1120;
+            color: #dbe4f0;
+        }
+
+        header {
+            background: #111c30;
+            border-bottom: 1px solid #263650;
+            padding: 20px 40px;
+        }
+
+        header h1 {
+            margin: 0;
+            color: #67e8f9;
+            letter-spacing: 4px;
+        }
+
+        header p {
+            margin: 5px 0 18px;
+            color: #8294ae;
+            font-size: 12px;
+            letter-spacing: 3px;
+        }
+
+        nav {
+            display: flex;
+            gap: 25px;
+        }
+
+        nav a {
+            color: #a8b8cc;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        nav a:hover {
+            color: #67e8f9;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 30px;
+            min-height: 70vh;
+        }
+
+        h2 {
+            color: #f1f5f9;
+        }
+
+        h3 {
+            color: #67e8f9;
+        }
+
+        hr {
+            border: 0;
+            border-top: 1px solid #263650;
+            margin: 25px 0;
+        }
+
+        footer {
+            border-top: 1px solid #263650;
+            padding: 20px 40px;
+            text-align: center;
+            color: #64748b;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>FRIEREN</h1>
+        <p>MISSION CONTROL</p>
+        <nav>
+            <a href="/">Dashboard</a>
+            <a href="/commodity-research/">Commodity Research</a>
+            <a href="/admin/">Administration</a>
+        </nav>
+    </header>
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        <p>Frieren Investigative Operations System</p>
+    </footer>
+
+</body>
+</html>

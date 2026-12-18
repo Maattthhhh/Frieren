@@ -1,0 +1,70 @@
+<div class="article-results">
+
+    <h4>Associated Articles</h4>
+
+    {% for article in group.article_page %}
+
+        <div class="article-item">
+
+            <strong>
+                <a href="{{ article.url }}" target="_blank" rel="noopener noreferrer">
+                    {{ article.title }}
+                </a>
+            </strong>
+
+            <div class="article-meta">
+                Category: {{ article.incident_category }}
+                |
+                Source: {{ article.source_domain|default:"Unknown" }}
+                |
+                Status: {{ article.status }}
+            </div>
+
+            {% if article.gdelt_seen_at %}
+                <div class="article-meta">
+                    GDELT seen at: {{ article.gdelt_seen_at }}
+                </div>
+            {% endif %}
+
+            {% if article.match_notes %}
+                <p>{{ article.match_notes }}</p>
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+        <p>No articles found for this observation.</p>
+    {% endfor %}
+
+    {% if group.article_page.paginator.num_pages > 1 %}
+
+        <div class="article-pagination">
+
+            {% if group.article_page.has_previous %}
+                <a href="?page_{{ group.observation_id }}={{ group.article_page.previous_page_number }}&open_observation={{ group.observation_id }}">
+                    Previous
+                </a>
+            {% endif %}
+
+            {% for page in group.article_page.paginator.page_range %}
+
+                <a
+                    href="?page_{{ group.observation_id }}={{ page }}&open_observation={{ group.observation_id }}"
+                    class="{% if group.article_page.number == page %}active{% endif %}"
+                >
+                    {{ page }}
+                </a>
+
+            {% endfor %}
+
+            {% if group.article_page.has_next %}
+                <a href="?page_{{ group.observation_id }}={{ group.article_page.next_page_number }}&open_observation={{ group.observation_id }}">
+                    Next
+                </a>
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+</div>

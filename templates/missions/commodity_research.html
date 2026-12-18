@@ -1,0 +1,356 @@
+
+{% extends "missions/base.html" %}
+
+{% block title %}Commodity Research | Frieren{% endblock %}
+
+{% block content %}
+
+<style>
+    .research-header {
+        margin-bottom: 25px;
+    }
+
+    .research-header h2 {
+        color: #facc15;
+        letter-spacing: 2px;
+    }
+
+    .research-header p {
+        color: #94a3b8;
+    }
+
+    .research-controls {
+        margin-bottom: 25px;
+    }
+
+    #pokemonSearch {
+        width: 100%;
+        max-width: 450px;
+        padding: 12px 15px;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        background: #111c30;
+        color: #f1f5f9;
+        font-size: 15px;
+        outline: none;
+    }
+
+    #pokemonSearch:focus {
+        border-color: #60a5fa;
+    }
+
+    .research-count {
+        color: #60a5fa;
+        margin-top: 12px;
+        font-size: 14px;
+    }
+
+    .research-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+        gap: 22px;
+    }
+
+    .research-card {
+        height: 440px;
+        perspective: 1200px;
+        cursor: pointer;
+    }
+
+    .research-card-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transition: transform 0.7s;
+        transform-style: preserve-3d;
+    }
+
+    .research-card:hover .research-card-inner,
+    .research-card.flipped .research-card-inner {
+        transform: rotateY(180deg);
+    }
+
+    .research-front,
+    .research-back {
+        position: absolute;
+        inset: 0;
+        border: 1px solid #263650;
+        border-radius: 14px;
+        background: #111c30;
+        padding: 20px;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        overflow: hidden;
+    }
+
+    .research-front {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .research-front h3 {
+        color: #facc15;
+        font-size: 23px;
+        text-transform: capitalize;
+        margin: 0 0 8px;
+    }
+
+    .pokemon-id {
+        color: #64748b;
+        font-size: 12px;
+        margin-bottom: 25px;
+    }
+
+    .auction-detail {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 11px 0;
+        border-bottom: 1px solid #263650;
+        font-size: 14px;
+    }
+
+    .auction-detail span:first-child {
+        color: #94a3b8;
+    }
+
+    .auction-detail span:last-child {
+        color: #e2e8f0;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .winning-bid {
+        color: #facc15 !important;
+        font-weight: bold;
+    }
+
+    .flip-hint {
+        margin-top: 25px;
+        color: #60a5fa;
+        font-size: 12px;
+        text-align: center;
+    }
+
+    .research-back {
+        transform: rotateY(180deg);
+        display: flex;
+        flex-direction: column;
+        padding: 15px;
+    }
+
+    .research-back h3 {
+        color: #facc15;
+        text-transform: capitalize;
+        margin: 0 0 8px;
+        text-align: center;
+    }
+
+    .research-artwork {
+        width: 105px;
+        height: 105px;
+        object-fit: contain;
+        display: block;
+        margin: 0 auto 8px;
+    }
+
+    .research-category {
+        text-align: center;
+        color: #60a5fa;
+        font-size: 12px;
+        margin-bottom: 10px;
+    }
+
+    .research-description {
+        overflow-y: auto;
+        flex: 1;
+        min-height: 0;
+        padding: 10px;
+        background: #0b1120;
+        border-radius: 8px;
+        color: #cbd5e1;
+        font-size: 12px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .research-description a {
+        color: #60a5fa;
+        text-decoration: underline;
+    }
+
+    .research-description a:hover {
+        color: #facc15;
+    }
+
+    .research-error,
+    .no-results {
+        background: #111c30;
+        border: 1px solid #334155;
+        border-radius: 10px;
+        padding: 20px;
+        color: #fca5a5;
+    }
+
+    @media (max-width: 600px) {
+        .research-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .research-card {
+            height: 460px;
+        }
+    }
+</style>
+
+<div class="research-header">
+    <h2>COMMODITY RESEARCH</h2>
+    <p>
+        Pokémon auction records and researched real-world commodity
+        equivalents.
+    </p>
+</div>
+
+{% if api_error %}
+    <div class="research-error">
+        <strong>Unable to load commodity research.</strong>
+        <p>{{ api_error }}</p>
+        <p>Make sure the Collatz Flask application is running on port 5001.</p>
+    </div>
+{% else %}
+
+<div class="research-controls">
+    <input
+        type="text"
+        id="pokemonSearch"
+        placeholder="Search Pokémon..."
+        autocomplete="off"
+    >
+
+    <div class="research-count">
+        Showing <span id="visibleCount">{{ total_pokemon }}</span>
+        of {{ total_pokemon }} Pokémon
+    </div>
+</div>
+
+<div class="research-grid" id="researchGrid">
+
+    {% for pokemon in commodity_research %}
+
+    <div
+        class="research-card"
+        data-name="{{ pokemon.pokemon_name|lower }}"
+        onclick="this.classList.toggle('flipped')"
+    >
+        <div class="research-card-inner">
+
+            <!-- FRONT OF CARD -->
+            <div class="research-front">
+
+                <h3>{{ pokemon.pokemon_name }}</h3>
+
+                <div class="pokemon-id">
+                    Pokédex ID:
+                    {{ pokemon.pokemon_id|default:"Unavailable" }}
+                </div>
+
+                <div class="auction-detail">
+                    <span>Starting Bid</span>
+                    <span>{{ pokemon.starting_bid|default:"N/A" }}</span>
+                </div>
+
+                <div class="auction-detail">
+                    <span>Number of Bids</span>
+                    <span>{{ pokemon.number_of_bids|default:"N/A" }}</span>
+                </div>
+
+                <div class="auction-detail">
+                    <span>Winning Bid</span>
+                    <span class="winning-bid">
+                        {{ pokemon.winning_bid|default:"N/A" }}
+                    </span>
+                </div>
+
+                <div class="auction-detail">
+                    <span>Auction Date</span>
+                    <span>
+                        {{ pokemon.auction_created_at|default:"N/A" }}
+                    </span>
+                </div>
+
+                <div class="flip-hint">
+                    Hover or click to view commodity research
+                </div>
+
+            </div>
+
+            <!-- BACK OF CARD -->
+            <div class="research-back">
+
+                <h3>{{ pokemon.pokemon_name }}</h3>
+
+                {% if pokemon.pokemon_id %}
+                    <img
+                        class="research-artwork"
+                        src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{{ pokemon.pokemon_id }}.png"
+                        alt="{{ pokemon.pokemon_name }}"
+                        onerror="this.onerror=null; this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{{ pokemon.pokemon_id }}.png';"
+                    >
+                {% endif %}
+
+                <div class="research-category">
+                    {{ pokemon.ability_category|default:"Commodity Research" }}
+                </div>
+
+                <div class="research-description">
+                    {{ pokemon.research_description|default:"No research description available."|urlize }}
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    {% empty %}
+
+    <div class="no-results">
+        No Pokémon commodity research records were returned.
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endif %}
+
+<script>
+    const searchInput = document.getElementById("pokemonSearch");
+    const researchCards = document.querySelectorAll(".research-card");
+    const visibleCount = document.getElementById("visibleCount");
+
+    if (searchInput) {
+        searchInput.addEventListener("input", function () {
+            const searchValue = this.value.toLowerCase().trim();
+            let visible = 0;
+
+            researchCards.forEach(function (card) {
+                const pokemonName = card.dataset.name;
+                const matches = pokemonName.includes(searchValue);
+
+                card.style.display = matches ? "" : "none";
+
+                if (matches) {
+                    visible++;
+                }
+            });
+
+            if (visibleCount) {
+                visibleCount.textContent = visible;
+            }
+        });
+    }
+</script>
+
+{% endblock %}

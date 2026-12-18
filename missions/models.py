@@ -84,10 +84,8 @@ class Pokemon(models.Model):
     abilities = models.TextField(blank=True)
     description = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
-
     def __str__(self):
         return self.name
-
 
 class CaptureObservation(models.Model):
     pokemon = models.ForeignKey(
@@ -139,7 +137,6 @@ class Mission(models.Model):
     def __str__(self):
         return self.title
 
-
 class Operation(models.Model):
     mission = models.ForeignKey(
         Mission,
@@ -168,7 +165,6 @@ class Operation(models.Model):
 
     def __str__(self):
         return self.title
-
 
 class Event(models.Model):
     operation = models.ForeignKey(
@@ -224,3 +220,40 @@ class Alert(models.Model):
 
     def __str__(self):
         return self.title
+
+class HistoricalIncident(models.Model):
+    observation_id = models.PositiveIntegerField(db_index=True)
+    pokemon_id = models.PositiveIntegerField()
+    pokemon_name = models.CharField(max_length=100)
+
+    location = models.CharField(max_length=200)
+    observed_at = models.DateTimeField()
+
+    article_title = models.TextField()
+    article_url = models.URLField(max_length=1000)
+    source_domain = models.CharField(max_length=255, blank=True)
+    gdelt_seen_at = models.CharField(max_length=30, blank=True)
+
+    search_start = models.DateTimeField()
+    search_end = models.DateTimeField()
+
+    incident_category = models.CharField(max_length=100, blank=True)
+    match_notes = models.TextField(blank=True)
+
+    status = models.CharField(
+        max_length=50,
+        default="Unreviewed"
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["observation_id", "article_url"],
+                name="unique_incident_per_observation"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.pokemon_name} - {self.article_title}"
